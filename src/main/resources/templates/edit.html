@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Edit — Lantern Ledger</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          th:href="@{/css/style.css}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="hero">
+
+        <div class="lantern">
+            🏮
+        </div>
+
+        <h1>
+            Edit your story
+        </h1>
+
+        <p>
+            Sometimes a money story needs a little correction.
+        </p>
+
+    </header>
+
+
+    <section class="card add-card">
+
+        <div class="section-heading">
+
+            <span>
+                ✏️
+            </span>
+
+            <div>
+
+                <h2>
+                    Change the moment
+                </h2>
+
+                <p>
+                    Update the details of this transaction.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <form
+                th:action="@{/edit/{id}(id=${entry.id})}"
+                method="post">
+
+
+            <label for="title">
+                What happened?
+            </label>
+
+            <input
+                    id="title"
+                    type="text"
+                    name="title"
+                    th:value="${entry.title}"
+                    required>
+
+
+            <div class="row">
+
+                <div class="field">
+
+                    <label for="amount">
+                        Amount
+                    </label>
+
+                    <input
+                            id="amount"
+                            type="number"
+                            name="amount"
+                            th:value="${entry.amount}"
+                            min="0"
+                            step="1"
+                            required>
+
+                </div>
+
+
+                <div class="field">
+
+                    <label for="mood">
+                        How did it feel?
+                    </label>
+
+                    <select
+                            id="mood"
+                            name="mood">
+
+                        <option value="JOY"
+                                th:selected="${entry.mood == 'JOY'}">
+                            😊 Joy
+                        </option>
+
+                        <option value="PEACE"
+                                th:selected="${entry.mood == 'PEACE'}">
+                            😌 Peace
+                        </option>
+
+                        <option value="NEUTRAL"
+                                th:selected="${entry.mood == 'NEUTRAL'}">
+                            😐 Neutral
+                        </option>
+
+                        <option value="REGRET"
+                                th:selected="${entry.mood == 'REGRET'}">
+                            😓 Regret
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <label for="kind">
+                What kind of money?
+            </label>
+
+            <select
+                    id="kind"
+                    name="kind">
+
+                <option
+                        value="EXPENSE"
+                        th:selected="${entry.kind == 'EXPENSE'}">
+                    💸 Expense
+                </option>
+
+                <option
+                        value="INCOME"
+                        th:selected="${entry.kind == 'INCOME'}">
+                    ✨ Found money
+                </option>
+
+            </select>
+
+
+            <label for="note">
+                A little memory
+            </label>
+
+            <textarea
+                    id="note"
+                    name="note"
+                    rows="4"
+                    th:text="${entry.note}"
+                    placeholder="A tiny memory..."></textarea>
+
+
+            <div class="edit-actions">
+
+                <a
+                        th:href="@{/}"
+                        class="cancel-button">
+                    ← Cancel
+                </a>
+
+                <button type="submit">
+                    Save changes ✨
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+</body>
+</html>

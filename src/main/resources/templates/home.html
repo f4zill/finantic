@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color"
+          content="#6b4f3a">
+
+    <meta name="mobile-web-app-capable"
+          content="yes">
+
+    <meta name="apple-mobile-web-app-capable"
+          content="yes">
+
+    <meta name="apple-mobile-web-app-status-bar-style"
+          content="default">
+
+    <meta name="apple-mobile-web-app-title"
+          content="Lantern Ledger">
+
+    <title>Lantern Ledger</title>
+
+
+    <!-- =====================================================
+         PWA
+    ====================================================== -->
+
+    <link rel="manifest"
+          th:href="@{/manifest.json}">
+
+    <link rel="icon"
+          href="/icons/icon-192.png">
+
+
+    <!-- =====================================================
+         STYLES
+    ====================================================== -->
+
+    <link rel="stylesheet"
+          th:href="@{/css/style.css}">
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- =====================================================
+         OFFLINE / ONLINE STATUS
+    ====================================================== -->
+
+    <div id="connection-status"
+         class="connection-status">
+
+        <span id="connection-dot">
+            ●
+        </span>
+
+        <span id="connection-text">
+            Checking connection...
+        </span>
+
+    </div>
+
+
+    <!-- =====================================================
+         HERO
+    ====================================================== -->
+
+    <header class="hero">
+
+        <div class="lantern">
+            🏮
+        </div>
+
+        <h1>
+            Lantern Ledger
+        </h1>
+
+        <p>
+            A cozy journal for the life behind your money.
+        </p>
+
+    </header>
+
+
+    <!-- =====================================================
+         MONEY OVERVIEW
+    ====================================================== -->
+
+    <section class="overview-grid">
+
+
+        <!-- BALANCE -->
+
+        <div class="card stat-card">
+
+            <span class="stat-icon">
+                🌿
+            </span>
+
+            <span class="stat-label">
+                Balance
+            </span>
+
+            <strong id="balance-value"
+                    th:text="'₹' + ${balance}">
+                ₹0
+            </strong>
+
+        </div>
+
+
+        <!-- INCOME -->
+
+        <div class="card stat-card">
+
+            <span class="stat-icon">
+                ✨
+            </span>
+
+            <span class="stat-label">
+                Came in
+            </span>
+
+            <strong id="income-value"
+                    th:text="'₹' + ${income}">
+                ₹0
+            </strong>
+
+        </div>
+
+
+        <!-- EXPENSE -->
+
+        <div class="card stat-card">
+
+            <span class="stat-icon">
+                🍂
+            </span>
+
+            <span class="stat-label">
+                Went out
+            </span>
+
+            <strong id="expense-value"
+                    th:text="'₹' + ${expenses}">
+                ₹0
+            </strong>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         SAVINGS GOALS
+    ====================================================== -->
+
+    <section class="card goals-card">
+
+
+        <div class="section-heading">
+
+            <span>
+                🌱
+            </span>
+
+            <div>
+
+                <h2>
+                    Little dreams
+                </h2>
+
+                <p>
+                    Give your money somewhere beautiful to grow.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             SERVER GOALS
+        ================================================== -->
+
+        <div id="goals-list"
+             class="goals-list">
+
+
+            <div class="goal"
+                 th:each="goal : ${goals}"
+                 th:attr="data-goal-id=${goal.id}">
+
+
+                <div class="goal-header">
+
+                    <div>
+
+                        <h3 th:text="${goal.name}">
+                            Emergency Fund
+                        </h3>
+
+                        <span
+                                th:text="'₹' + ${goal.savedAmount}
+                                + ' of ₹' + ${goal.targetAmount}">
+
+                            ₹0 of ₹50000
+
+                        </span>
+
+                    </div>
+
+
+                    <strong
+                            th:text="${goal.progress} + '%'">
+
+                        0%
+
+                    </strong>
+
+                </div>
+
+
+                <div class="progress-track">
+
+                    <div
+                            class="progress-fill"
+                            th:style="'width:' + ${goal.progress} + '%'">
+                    </div>
+
+                </div>
+
+
+                <div class="goal-actions">
+
+
+                    <!-- UPDATE -->
+
+                    <form
+                            th:action="@{'/goals/' + ${goal.id} + '/update'}"
+                            method="post">
+
+                        <input
+                                type="number"
+                                name="savedAmount"
+                                min="0"
+                                th:value="${goal.savedAmount}"
+                                placeholder="Saved ₹">
+
+                        <button type="submit">
+                            Update
+                        </button>
+
+                    </form>
+
+
+                    <!-- DELETE -->
+
+                    <form
+                            th:action="@{'/goals/' + ${goal.id} + '/delete'}"
+                            method="post">
+
+                        <button
+                                class="danger-button"
+                                type="submit">
+
+                            Remove
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             ADD GOAL
+        ================================================== -->
+
+        <div
+                class="goal-create"
+                th:if="${goals.size() < 3}">
+
+            <h3>
+                Plant another dream
+            </h3>
+
+
+            <form
+                    th:action="@{/goals/add}"
+                    method="post">
+
+
+                <input
+                        type="text"
+                        name="name"
+                        placeholder="What are you saving for?"
+                        required>
+
+
+                <input
+                        type="number"
+                        name="targetAmount"
+                        min="1"
+                        placeholder="Target ₹"
+                        required>
+
+
+                <input
+                        type="number"
+                        name="savedAmount"
+                        min="0"
+                        value="0"
+                        placeholder="Already have ₹">
+
+
+                <button type="submit">
+                    Plant 🌱
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- =================================================
+             LIMIT
+        ================================================== -->
+
+        <p
+                class="limit-message"
+                th:if="${goals.size() >= 3}">
+
+            Your garden is full.
+            Three dreams are growing here. 🌿
+
+        </p>
+
+    </section>
+
+
+    <!-- =====================================================
+         ADD TRANSACTION
+    ====================================================== -->
+
+    <section class="card add-card">
+
+
+        <div class="section-heading">
+
+            <span>
+                📝
+            </span>
+
+            <div>
+
+                <h2>
+                    Record a moment
+                </h2>
+
+                <p>
+                    What happened with your money?
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!--
+            IMPORTANT
+
+            app.js will intercept this form when offline
+            and save the transaction into IndexedDB.
+
+            When online, it can continue using Spring Boot.
+        -->
+
+        <form
+                id="transaction-form"
+                th:action="@{/add}"
+                method="post">
+
+
+            <!-- TITLE -->
+
+            <label for="title">
+                What happened?
+            </label>
+
+            <input
+                    id="title"
+                    type="text"
+                    name="title"
+                    placeholder="Bought a book..."
+                    autocomplete="off"
+                    required>
+
+
+            <!-- AMOUNT + MOOD -->
+
+            <div class="row">
+
+
+                <div class="field">
+
+                    <label for="amount">
+                        Amount
+                    </label>
+
+                    <input
+                            id="amount"
+                            type="number"
+                            name="amount"
+                            placeholder="₹ Amount"
+                            min="0"
+                            step="1"
+                            inputmode="numeric"
+                            required>
+
+                </div>
+
+
+                <div class="field">
+
+                    <label for="mood">
+                        How did it feel?
+                    </label>
+
+                    <select
+                            id="mood"
+                            name="mood">
+
+                        <option value="JOY">
+                            😊 Joy
+                        </option>
+
+                        <option value="PEACE">
+                            😌 Peace
+                        </option>
+
+                        <option value="NEUTRAL">
+                            😐 Neutral
+                        </option>
+
+                        <option value="REGRET">
+                            😓 Regret
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- TYPE -->
+
+            <label for="kind">
+                What kind of money?
+            </label>
+
+            <select
+                    id="kind"
+                    name="kind">
+
+                <option value="EXPENSE">
+                    💸 Expense
+                </option>
+
+                <option value="INCOME">
+                    ✨ Income
+                </option>
+
+            </select>
+
+
+            <!-- NOTE -->
+
+            <label for="note">
+                A little memory
+            </label>
+
+            <textarea
+                    id="note"
+                    name="note"
+                    rows="3"
+                    placeholder="A tiny memory about this moment..."></textarea>
+
+
+            <!-- SUBMIT -->
+
+            <button
+                    id="transaction-submit"
+                    type="submit">
+
+                Add to the lantern ✨
+
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- =====================================================
+         MOOD OF MONEY
+    ====================================================== -->
+
+    <section class="card mood-card">
+
+
+        <div class="section-heading">
+
+            <span>
+                🔮
+            </span>
+
+            <div>
+
+                <h2>
+                    Mood of Money
+                </h2>
+
+                <p>
+                    How has spending been feeling lately?
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="mood-chart">
+
+
+            <!-- JOY -->
+
+            <div class="mood-bar">
+
+                <span>
+                    😊
+                </span>
+
+                <div class="bar-track">
+
+                    <div
+                            class="bar-fill joy"
+                            th:style="'width:' +
+                            (${moods['JOY']} * 100 /
+                            ${#lists.size(entries) > 0
+                            ? #lists.size(entries)
+                            : 1}) + '%'">
+                    </div>
+
+                </div>
+
+                <strong th:text="${moods['JOY']}">
+                    0
+                </strong>
+
+            </div>
+
+
+            <!-- PEACE -->
+
+            <div class="mood-bar">
+
+                <span>
+                    😌
+                </span>
+
+                <div class="bar-track">
+
+                    <div
+                            class="bar-fill peace"
+                            th:style="'width:' +
+                            (${moods['PEACE']} * 100 /
+                            ${#lists.size(entries) > 0
+                            ? #lists.size(entries)
+                            : 1}) + '%'">
+                    </div>
+
+                </div>
+
+                <strong th:text="${moods['PEACE']}">
+                    0
+                </strong>
+
+            </div>
+
+
+            <!-- NEUTRAL -->
+
+            <div class="mood-bar">
+
+                <span>
+                    😐
+                </span>
+
+                <div class="bar-track">
+
+                    <div
+                            class="bar-fill neutral"
+                            th:style="'width:' +
+                            (${moods['NEUTRAL']} * 100 /
+                            ${#lists.size(entries) > 0
+                            ? #lists.size(entries)
+                            : 1}) + '%'">
+                    </div>
+
+                </div>
+
+                <strong th:text="${moods['NEUTRAL']}">
+                    0
+                </strong>
+
+            </div>
+
+
+            <!-- REGRET -->
+
+            <div class="mood-bar">
+
+                <span>
+                    😓
+                </span>
+
+                <div class="bar-track">
+
+                    <div
+                            class="bar-fill regret"
+                            th:style="'width:' +
+                            (${moods['REGRET']} * 100 /
+                            ${#lists.size(entries) > 0
+                            ? #lists.size(entries)
+                            : 1}) + '%'">
+                    </div>
+
+                </div>
+
+                <strong th:text="${moods['REGRET']}">
+                    0
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         JOURNAL
+    ====================================================== -->
+
+    <section class="journal">
+
+
+        <div class="section-heading">
+
+            <span>
+                📖
+            </span>
+
+            <div>
+
+                <h2>
+                    Your little money stories
+                </h2>
+
+                <p>
+                    The moments that made up your treasury.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             OFFLINE TRANSACTION LIST
+
+             app.js will populate this from IndexedDB.
+        ================================================== -->
+
+        <div
+                id="offline-entries"
+                class="offline-entries">
+
+        </div>
+
+
+        <!-- =================================================
+             SERVER EMPTY STATE
+        ================================================== -->
+
+        <div
+                id="server-empty-state"
+                class="card empty-state"
+                th:if="${#lists.isEmpty(entries)}">
+
+            <div class="empty-icon">
+                🕯️
+            </div>
+
+            <h3>
+                Your ledger is quiet.
+            </h3>
+
+            <p>
+                Record your first little money story above.
+            </p>
+
+        </div>
+
+
+        <!-- =================================================
+             SERVER ENTRIES
+        ================================================== -->
+
+        <div
+                id="server-entries"
+                class="server-entries">
+
+
+            <div
+                    class="card entry"
+                    th:each="e : ${entries}"
+                    th:attr="data-entry-id=${e.id}"
+                    th:classappend="${e.kind == 'INCOME'
+                    ? ' income'
+                    : ''}">
+
+
+                <div class="entry-top">
+
+
+                    <div class="entry-title">
+
+                        <h3 th:text="${e.title}">
+                            Ramen
+                        </h3>
+
+                        <span
+                                th:text="${e.createdAt != null
+                                ? #temporals.format(
+                                    e.createdAt,
+                                    'dd MMM • hh:mm a'
+                                  )
+                                : 'Just now'}">
+
+                            13 Aug • 09:30 PM
+
+                        </span>
+
+                    </div>
+
+
+                    <div
+                            class="amount"
+                            th:classappend="${e.kind == 'INCOME'
+                            ? ' positive'
+                            : ' negative'}"
+
+                            th:text="${e.kind == 'INCOME'
+                            ? '+₹' + e.amount
+                            : '-₹' + e.amount}">
+
+                        -₹220
+
+                    </div>
+
+                </div>
+
+
+                <!-- NOTE -->
+
+                <p
+                        class="note"
+                        th:if="${e.note != null
+                        and !#strings.isEmpty(e.note)}"
+                        th:text="${e.note}">
+
+                    A little memory.
+
+                </p>
+
+
+                <!-- TAGS -->
+
+                <div class="entry-bottom">
+
+
+                    <span
+                            class="tag"
+                            th:text="${e.mood}">
+
+                        JOY
+
+                    </span>
+
+
+                    <span
+                            class="kind-tag"
+                            th:if="${e.kind == 'INCOME'}">
+
+                        ✨ Income
+
+                    </span>
+
+
+                    <span
+                            class="kind-tag expense-tag"
+                            th:if="${e.kind == 'EXPENSE'}">
+
+                        💸 Expense
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         PWA INFORMATION
+    ====================================================== -->
+
+    <section
+            id="offline-info"
+            class="card offline-info">
+
+        <div class="section-heading">
+
+            <span>
+                📱
+            </span>
+
+            <div>
+
+                <h2>
+                    Your private ledger
+                </h2>
+
+                <p>
+                    Your phone keeps a local copy of your ledger.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="offline-info-content">
+
+            <p>
+                🗃️ Data is stored locally on this device.
+            </p>
+
+            <p>
+                📡 Transactions can be recorded without Wi-Fi.
+            </p>
+
+            <p>
+                🕯️ The app can continue working while your laptop
+                is turned off.
+            </p>
+
+        </div>
+
+    </section>
+
+
+</div>
+
+
+<!-- =====================================================
+     SPARKLE
+====================================================== -->
+
+<div
+        class="sparkle"
+        th:if="${sparkle}">
+
+    ✨ 🪙 ✨
+
+</div>
+
+
+<!-- =====================================================
+     SERVICE WORKER
+====================================================== -->
+<script th:src="@{/js/app.js}"></script>
+
+</body>
+
+</html>

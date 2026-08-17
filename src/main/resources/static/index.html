@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color"
+          content="#6b4f3a">
+
+    <meta name="mobile-web-app-capable"
+          content="yes">
+
+    <meta name="apple-mobile-web-app-capable"
+          content="yes">
+
+    <meta name="apple-mobile-web-app-status-bar-style"
+          content="default">
+
+    <meta name="apple-mobile-web-app-title"
+          content="Lantern Ledger">
+
+    <link rel="manifest"
+          href="/manifest.json">
+
+    <link rel="stylesheet"
+          href="/css/style.css">
+
+    <title>Lantern Ledger</title>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <header class="hero">
+
+        <div class="lantern">
+            🏮
+        </div>
+
+        <h1>Lantern Ledger</h1>
+
+        <p>
+            A cozy journal for the life behind your money.
+        </p>
+
+        <div class="offline-status">
+            <span id="connectionDot"></span>
+            <span id="connectionText">
+                Offline-ready
+            </span>
+        </div>
+
+    </header>
+
+
+    <!-- BALANCE -->
+
+    <section class="card balance-card">
+
+        <p class="eyebrow">
+            CURRENT BALANCE
+        </p>
+
+        <h2 id="balance">
+            ₹0
+        </h2>
+
+        <div class="balance-grid">
+
+            <div>
+                <span>Income</span>
+                <strong id="income">₹0</strong>
+            </div>
+
+            <div>
+                <span>Expenses</span>
+                <strong id="expenses">₹0</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SAVINGS GOALS -->
+
+    <section class="card">
+
+        <div class="section-heading">
+
+            <span>🌱</span>
+
+            <div>
+                <h2>Emergency Tree</h2>
+
+                <p>
+                    Money that helps future-you breathe easier.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div id="goals"></div>
+
+
+        <form id="goalForm">
+
+            <input
+                    id="goalName"
+                    type="text"
+                    placeholder="Goal name"
+                    required>
+
+            <input
+                    id="goalTarget"
+                    type="number"
+                    placeholder="Target ₹"
+                    min="1"
+                    required>
+
+            <button type="submit">
+                Plant goal 🌱
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- ADD TRANSACTION -->
+
+    <section class="card">
+
+        <div class="section-heading">
+
+            <span>📝</span>
+
+            <div>
+                <h2>Record a moment</h2>
+
+                <p>
+                    What happened with your money?
+                </p>
+            </div>
+
+        </div>
+
+
+        <form id="transactionForm">
+
+            <label>
+                What happened?
+            </label>
+
+            <input
+                    id="title"
+                    type="text"
+                    placeholder="Bought a book..."
+                    required>
+
+
+            <div class="row">
+
+                <div class="field">
+
+                    <label>
+                        Amount
+                    </label>
+
+                    <input
+                            id="amount"
+                            type="number"
+                            placeholder="₹ Amount"
+                            min="1"
+                            step="1"
+                            required>
+
+                </div>
+
+
+                <div class="field">
+
+                    <label>
+                        Feeling
+                    </label>
+
+                    <select id="mood">
+
+                        <option value="JOY">
+                            😊 Joy
+                        </option>
+
+                        <option value="PEACE">
+                            😌 Peace
+                        </option>
+
+                        <option value="NEUTRAL">
+                            😐 Neutral
+                        </option>
+
+                        <option value="REGRET">
+                            😓 Regret
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <label>
+                Kind of money
+            </label>
+
+            <select id="kind">
+
+                <option value="EXPENSE">
+                    💸 Expense
+                </option>
+
+                <option value="INCOME">
+                    ✨ Income
+                </option>
+
+            </select>
+
+
+            <label>
+                A little memory
+            </label>
+
+            <textarea
+                    id="note"
+                    rows="3"
+                    placeholder="A tiny memory about this moment..."></textarea>
+
+
+            <button type="submit">
+                Add to the lantern ✨
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- JOURNAL -->
+
+    <section>
+
+        <div class="section-heading">
+
+            <span>📖</span>
+
+            <div>
+
+                <h2>
+                    Your money stories
+                </h2>
+
+                <p>
+                    Everything you've recorded.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div id="journal">
+
+            <div class="card empty-state">
+
+                <div class="empty-icon">
+                    🕯️
+                </div>
+
+                <h3>
+                    Your ledger is quiet.
+                </h3>
+
+                <p>
+                    Record your first money story above.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SETTINGS -->
+
+    <section class="card settings">
+
+        <div class="section-heading">
+
+            <span>⚙️</span>
+
+            <div>
+
+                <h2>Ledger tools</h2>
+
+                <p>
+                    Your data belongs to you.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="settings-buttons">
+
+            <button id="exportButton"
+                    type="button">
+
+                📦 Export backup
+
+            </button>
+
+
+            <label class="file-button">
+
+                📥 Import backup
+
+                <input
+                        id="importInput"
+                        type="file"
+                        accept=".json"
+                        hidden>
+
+            </label>
+
+
+            <button id="clearButton"
+                    class="danger"
+                    type="button">
+
+                🗑️ Clear ledger
+
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<div id="toast"
+     class="toast">
+</div>
+
+
+<script src="/app.js"></script>
+
+</body>
+
+</html>
